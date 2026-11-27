@@ -43,6 +43,10 @@ type StateProps = {
   shouldNewNonContactPeersRequirePremium?: boolean;
   shouldChargeForMessages: boolean;
   canDisplayChatInTitle?: boolean;
+  shouldHideReadReceipts?: boolean;
+  shouldHideTyping?: boolean;
+  shouldStayOffline?: boolean;
+  shouldHideStoryViews?: boolean;
   isCurrentUserFrozen?: boolean;
   needAgeVideoVerification?: boolean;
   privacy: GlobalState['settings']['privacy'];
@@ -70,6 +74,10 @@ const SettingsPrivacy = ({
   shouldNewNonContactPeersRequirePremium,
   shouldChargeForMessages,
   canDisplayChatInTitle,
+  shouldHideReadReceipts,
+  shouldHideTyping,
+  shouldStayOffline,
+  shouldHideStoryViews,
   canSetPasscode,
   needAgeVideoVerification,
   privacy,
@@ -134,6 +142,22 @@ const SettingsPrivacy = ({
     setSharedSettingOption({
       canDisplayChatInTitle: isChecked,
     });
+  });
+
+  const handleHideReadReceiptsChange = useLastCallback((isChecked: boolean) => {
+    setSharedSettingOption({ shouldHideReadReceipts: isChecked });
+  });
+
+  const handleHideTypingChange = useLastCallback((isChecked: boolean) => {
+    setSharedSettingOption({ shouldHideTyping: isChecked });
+  });
+
+  const handleStayOfflineChange = useLastCallback((isChecked: boolean) => {
+    setSharedSettingOption({ shouldStayOffline: isChecked });
+  });
+
+  const handleHideStoryViewsChange = useLastCallback((isChecked: boolean) => {
+    setSharedSettingOption({ shouldHideStoryViews: isChecked });
   });
 
   const handleUpdateContentSettings = useLastCallback((isChecked: boolean) => {
@@ -496,6 +520,34 @@ const SettingsPrivacy = ({
       )}
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
+        {lang('GhostModeTitle')}
+      </IslandTitle>
+      <Island>
+        <Checkbox
+          label={lang('GhostModeHideRead')}
+          subLabel={lang('GhostModeHideReadInfo')}
+          checked={Boolean(shouldHideReadReceipts)}
+          onCheck={handleHideReadReceiptsChange}
+        />
+        <Checkbox
+          label={lang('GhostModeHideTyping')}
+          checked={Boolean(shouldHideTyping)}
+          onCheck={handleHideTypingChange}
+        />
+        <Checkbox
+          label={lang('GhostModeStayOffline')}
+          subLabel={lang('GhostModeStayOfflineInfo')}
+          checked={Boolean(shouldStayOffline)}
+          onCheck={handleStayOfflineChange}
+        />
+        <Checkbox
+          label={lang('GhostModeHideStories')}
+          checked={Boolean(shouldHideStoryViews)}
+          onCheck={handleHideStoryViewsChange}
+        />
+      </Island>
+
+      <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
         {lang('SettingsWindowSystem')}
       </IslandTitle>
       <Island>
@@ -543,7 +595,9 @@ export default memo(withGlobal<OwnProps>(
       appConfig,
     } = global;
 
-    const { canDisplayChatInTitle } = selectSharedSettings(global);
+    const {
+      canDisplayChatInTitle, shouldHideReadReceipts, shouldHideTyping, shouldStayOffline, shouldHideStoryViews,
+    } = selectSharedSettings(global);
     const shouldChargeForMessages = Boolean(nonContactPeersPaidStars);
     const isCurrentUserFrozen = selectIsCurrentUserFrozen(global);
     const isCurrentUserPremium = selectIsCurrentUserPremium(global);
@@ -563,6 +617,10 @@ export default memo(withGlobal<OwnProps>(
       needAgeVideoVerification: Boolean(appConfig.needAgeVideoVerification),
       privacy,
       canDisplayChatInTitle,
+      shouldHideReadReceipts,
+      shouldHideTyping,
+      shouldStayOffline,
+      shouldHideStoryViews,
       canSetPasscode: selectCanSetPasscode(global),
       isCurrentUserFrozen,
       accountDaysTtl,

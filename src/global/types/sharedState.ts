@@ -40,4 +40,9 @@ export interface SharedSettings {
   shouldWarnAboutFiles?: boolean;
   shouldSkipBrowserCloseConfirmation: boolean;
   shouldKeepLockScreenBackground: boolean;
+  // Ghost mode: suppress automatic presence signals sent to the server
+  shouldHideReadReceipts?: boolean;
+  shouldHideTyping?: boolean;
+  shouldStayOffline?: boolean;
+  shouldHideStoryViews?: boolean;
 }

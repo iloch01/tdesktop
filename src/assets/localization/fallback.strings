@@ -4594,6 +4594,13 @@
 "ReportSponsoredReportedLink" = "Ad Policies and Guidelines";
 "SettingsTitleChatName" = "Show chat name";
 "SettingsWindowSystem" = "Window title bar";
+"GhostModeTitle" = "Ghost Mode";
+"GhostModeHideRead" = "Don't send read receipts";
+"GhostModeHideReadInfo" = "Messages you open stay unread for the sender. Replying still marks the chat as read.";
+"GhostModeHideTyping" = "Don't send typing status";
+"GhostModeStayOffline" = "Stay offline";
+"GhostModeStayOfflineInfo" = "Others see your last seen time instead of online while the app is open.";
+"GhostModeHideStories" = "Don't mark stories as viewed";
 "SubscribeTagAbout" = "Organize your Saved Messages with tags. {link}";
 "SubscribeTagLink" = "Learn More...";
 "TranslateSettingsAbout" = "The 'Translate' button will appear in the context menu of messages containing text.";

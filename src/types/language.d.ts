@@ -3441,6 +3441,13 @@ export interface LangPair {
   'ReportSponsoredReportedLink': undefined;
   'SettingsTitleChatName': undefined;
   'SettingsWindowSystem': undefined;
+  'GhostModeTitle': undefined;
+  'GhostModeHideRead': undefined;
+  'GhostModeHideReadInfo': undefined;
+  'GhostModeHideTyping': undefined;
+  'GhostModeStayOffline': undefined;
+  'GhostModeStayOfflineInfo': undefined;
+  'GhostModeHideStories': undefined;
   'SubscribeTagLink': undefined;
   'TranslateSettingsAbout': undefined;
   'UsernameAppNotFound': undefined;

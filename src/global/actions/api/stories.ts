@@ -30,6 +30,7 @@ import {
   selectPeer, selectPeerStories, selectPeerStory,
   selectPinnedStories, selectTabState,
 } from '../../selectors';
+import { selectSharedSettings } from '../../selectors/sharedState';
 import { selectActiveStoriesCollectionId } from '../../selectors/stories';
 
 const INFINITE_LOOP_MARKER = 100;
@@ -162,6 +163,8 @@ addActionHandler('viewStory', async (global, actions, payload): Promise<void> =>
 
   global = updateLastViewedStoryForPeer(global, peerId, storyId, tabId);
   setGlobal(global);
+
+  if (selectSharedSettings(global).shouldHideStoryViews) return;
 
   const serverTime = getServerTime();
 

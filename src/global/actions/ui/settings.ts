@@ -32,7 +32,9 @@ const MAX_RECENTLY_FOUND_SETTINGS = 5;
 let prevGlobal: GlobalState | undefined;
 
 addCallback((global: GlobalState) => {
-  const { updatePageTitle, updateShouldDebugExportedSenders, updateShouldEnableDebugLog } = getActions();
+  const {
+    updatePageTitle, updateShouldDebugExportedSenders, updateShouldEnableDebugLog, updateIsOnline,
+  } = getActions();
 
   const oldGlobal = prevGlobal;
   prevGlobal = global;
@@ -125,6 +127,10 @@ addCallback((global: GlobalState) => {
       });
       setGlobal(global);
     }
+  }
+
+  if (sharedSettings.shouldStayOffline !== oldSharedSettings.shouldStayOffline) {
+    updateIsOnline({ isOnline: document.hasFocus() });
   }
 
   if (sharedSettings.shouldDebugExportedSenders !== oldSharedSettings.shouldDebugExportedSenders) {

@@ -746,7 +746,7 @@ addActionHandler('setPrivacySettings', async (global, actions, payload): Promise
 
 addActionHandler('updateIsOnline', (global, actions, payload): ActionReturnType => {
   if (global.connectionState !== 'connectionStateReady') return;
-  callApi('updateIsOnline', payload.isOnline);
+  callApi('updateIsOnline', payload.isOnline && !selectSharedSettings(global).shouldStayOffline);
 });
 
 addActionHandler('loadContentSettings', async (global): Promise<void> => {

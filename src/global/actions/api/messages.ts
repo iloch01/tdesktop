@@ -185,6 +185,7 @@ import {
   selectWebPage,
 } from '../../selectors';
 import { makeTrackKeyFromItem, selectPlaybackMedia } from '../../selectors/audioPlayer';
+import { selectSharedSettings } from '../../selectors/sharedState';
 import {
   selectDraft,
   selectEditingId,
@@ -1650,6 +1651,7 @@ addActionHandler('sendMessageAction', async (global, actions, payload): Promise<
   if (!chat || chat.isMonoforum) return;
   const user = selectUser(global, chatId);
   if (user && (isUserBot(user) || isDeletedUser(user))) return;
+  if (selectSharedSettings(global).shouldHideTyping) return;
 
   await callApi('sendMessageAction', {
     peer: chat, threadId, action,
@@ -1683,11 +1685,13 @@ addActionHandler('markMessageListRead', (global, actions, payload): ActionReturn
     return undefined;
   }
 
-  runDebouncedForMarkRead(() => {
-    void callApi('markMessageListRead', {
-      chat, threadId, maxId,
+  if (!selectSharedSettings(global).shouldHideReadReceipts) {
+    runDebouncedForMarkRead(() => {
+      void callApi('markMessageListRead', {
+        chat, threadId, maxId,
+      });
     });
-  });
+  }
 
   if (chatId === SERVICE_NOTIFICATIONS_USER_ID) {
     global = {
@@ -1725,7 +1729,7 @@ const pendingMediaReadIdsByChat = new Map<string, Set<number>>();
 addActionHandler('markMessagesRead', async (global, actions, payload): Promise<void> => {
   const { chatId, messageIds } = payload;
   const chat = selectChat(global, chatId);
-  if (!chat) {
+  if (!chat || selectSharedSettings(global).shouldHideReadReceipts) {
     return;
   }
 
