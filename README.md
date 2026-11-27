@@ -1,3 +1,35 @@
+# Glassgram
+
+Клиент Telegram для Windows на основе [Telegram Web A](https://github.com/Ajaxy/telegram-tt): стиль iOS (Liquid Glass, пружинные анимации) и функции в духе AyuGram.
+
+## Что добавлено
+
+- **Liquid Glass**: стеклянные панели с размытием, системный шрифт, пружинные анимации, нажатия как в iOS (`src/styles/_liquid-glass.scss`).
+- **Режим призрака** (Настройки → Конфиденциальность): не отправлять «прочитано», «печатает», статус «в сети» и просмотры историй.
+- **История сообщений** (там же): сохранять удалённые собеседником сообщения, сохранять историю правок (видна при наведении на время сообщения), скрывать рекламу, режим стримера (окно не видно при записи и демонстрации экрана).
+- **Ключи API при первом запуске**: если сборка сделана без ключей, приложение спросит `api_id` и `api_hash` с [my.telegram.org](https://my.telegram.org/apps) и сохранит их только на этом компьютере.
+
+## Установка
+
+Готовый установщик лежит в разделе **Releases** этого репозитория: скачайте `Glassgram_..._x64-setup.exe` и запустите.
+
+Установщик собирается автоматически (GitHub Actions, `.github/workflows/glassgram-windows.yml`) при каждом push в ветку `glassgram`. Чтобы ключи были встроены в сборку, добавьте секреты `TELEGRAM_API_ID` и `TELEGRAM_API_HASH` в Settings → Secrets and variables → Actions.
+
+## Сборка вручную
+
+Нужны Node.js 24, Rust и Git.
+
+```sh
+git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+npm ci
+npm run build:production
+npx tauri build --bundles nsis
+```
+
+Установщик появится в `tauri/target/release/bundle/nsis/`.
+
+---
+
 # Telegram Web A
 
 This project won the first prize 🥇 at [Telegram Lightweight Client Contest](https://contest.com/javascript-web-3) and now is an official Telegram client available to anyone at [web.telegram.org/a](https://web.telegram.org/a).

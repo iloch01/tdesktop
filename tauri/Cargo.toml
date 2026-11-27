@@ -32,6 +32,7 @@ image      = "0.25.10"
 imageproc  = "0.27.0"
 ab_glyph   = "0.2.32"
 tauri-plugin-os = "2.4.0"
+tauri-plugin-localhost = "2"
 
 [target."cfg(any(target_os = \"macos\", windows, target_os = \"linux\"))".dependencies]
 tauri-plugin-single-instance = { version = "2.5.2", features = ["deep-link"] }
@@ -43,7 +44,8 @@ rand = "0.10.3"
 
 [lib]
 name = "app_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# No `cdylib`: desktop builds only need the `rlib`, and MinGW cannot link a DLL with this many exports
+crate-type = ["staticlib", "rlib"]
 
 [profile.dev]
 incremental = true

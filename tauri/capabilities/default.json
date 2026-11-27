@@ -2,7 +2,9 @@
   "identifier": "default",
   "description": "Permissions available to Telegram app content",
   "local": true,
-  "webviews": ["*"],
+  "webviews": [
+    "*"
+  ],
   "permissions": [
     "allow-mark-title-bar-overlay",
     "allow-set-notifications-count",
@@ -13,11 +15,17 @@
     "core:event:default",
     "core:window:allow-is-fullscreen",
     "core:window:allow-start-dragging",
+    "core:window:allow-set-content-protected",
     "process:default",
     "updater:default",
     "notification:allow-is-permission-granted",
     "notification:allow-notify",
     "notification:allow-request-permission",
     "shell:default"
-  ]
+  ],
+  "remote": {
+    "urls": [
+      "http://localhost:47821/*"
+    ]
+  }
 }

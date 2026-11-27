@@ -67,12 +67,16 @@ pub static LAST_URL: LazyLock<std::sync::Mutex<String>> =
 
 pub const DEFAULT_WINDOW_TITLE: &str = match std::option_env!("APP_TITLE") {
   Some(title) => title,
-  None => "Telegram Air",
+  None => "Glassgram",
 };
+
+// Release builds serve the bundled web app from this port, so its storage origin never changes between launches
+pub const BUNDLED_APP_PORT: u16 = 47821;
 
 pub const BASE_URL: &str = match std::option_env!("BASE_URL") {
   Some(url) => url,
-  None => "http://localhost:1234",
+  None if cfg!(debug_assertions) => "http://localhost:1234",
+  None => "http://localhost:47821/",
 };
 
 pub const WITH_UPDATER: &str = match std::option_env!("WITH_UPDATER") {
@@ -119,6 +123,9 @@ pub fn run() {
     .plugin(tauri_plugin_window_state::Builder::default().build())
     .plugin(tauri_plugin_deep_link::init())
     .plugin(tauri_plugin_process::init());
+
+  #[cfg(not(debug_assertions))]
+  let app = app.plugin(tauri_plugin_localhost::Builder::new(BUNDLED_APP_PORT).build());
 
   let app = app.on_window_event(|window, event| match event {
     tauri::WindowEvent::CloseRequested { api, .. } => {
@@ -328,7 +335,7 @@ pub(crate) fn open_new_window(
   let new_window_builder = tauri::WebviewWindowBuilder::new(
     &app,
     window_label.clone(),
-    tauri::WebviewUrl::App(url.to_string().into()),
+    tauri::WebviewUrl::External(url.clone()),
   )
   .additional_browser_args("--autoplay-policy=no-user-gesture-required")
   .fullscreen(false)
