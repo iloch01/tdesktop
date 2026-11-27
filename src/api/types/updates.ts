@@ -461,6 +461,8 @@ export type ApiUpdateDeleteMessages = {
   '@type': 'deleteMessages';
   ids: number[];
   chatId?: string;
+  // Set when the server pushed the deletion, as opposed to this client deleting the messages itself
+  isRemote?: true;
 };
 
 export type ApiUpdateDeleteScheduledMessages = {

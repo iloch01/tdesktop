@@ -3000,7 +3000,7 @@ addActionHandler('loadSendPaidReactionsAs', async (global, actions, payload): Pr
 });
 
 addActionHandler('loadSponsoredMessages', async (global, actions, payload): Promise<void> => {
-  if (selectIsCurrentUserFrozen(global)) return;
+  if (selectIsCurrentUserFrozen(global) || selectSharedSettings(global).shouldHideSponsoredMessages) return;
 
   const { peerId } = payload;
   const peer = selectPeer(global, peerId);

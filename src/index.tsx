@@ -21,6 +21,7 @@ import { IS_TAURI } from './util/browser/globalEnvironment';
 import listenOtherClients from './util/browser/listenOtherClients';
 import { requestGlobal, subscribeToMultitabBroadcastChannel } from './util/browser/multitab';
 import { establishMultitabRole, subscribeToMasterChange } from './util/establishMultitabRole';
+import { getApiCredentials } from './util/apiCredentials';
 import { initGlobal } from './util/init';
 import { initLocalization } from './util/localization';
 import { Bundles, loadBundle } from './util/moduleLoader';
@@ -36,6 +37,7 @@ import setupTauriListeners from './util/tauri/setupTauriListeners';
 import updateWebmanifest from './util/updateWebmanifest';
 
 import App from './components/App';
+import ApiCredentialsSetup from './components/auth/ApiCredentialsSetup';
 
 import './assets/fonts/roboto.css';
 import './styles/index.scss';
@@ -51,6 +53,13 @@ if (IS_TAURI) {
 
 const initializationPromise = init();
 
+function renderApiCredentialsSetup() {
+  void initLocalization(navigator.language.split('-')[0]);
+  requestMutation(() => {
+    TeactDOM.render(<ApiCredentialsSetup />, document.getElementById('root')!);
+  });
+}
+
 async function init() {
   await webLoginHandoffPromise;
   if (DEBUG) {
@@ -59,6 +68,11 @@ async function init() {
   }
 
   if (!(window as any).isCompatTestPassed) return;
+
+  if (!getApiCredentials()) {
+    renderApiCredentialsSetup();
+    return;
+  }
 
   checkAndAssignPermanentWebVersion();
   listenOtherClients();

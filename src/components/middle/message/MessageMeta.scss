@@ -26,6 +26,7 @@
   .message-replies,
   .message-translated,
   .message-pinned,
+  .message-deleted,
   .message-effect-icon {
     font-size: 0.75rem;
     white-space: nowrap;
@@ -50,7 +51,8 @@
     margin-inline-start: 0.125rem;
   }
 
-  .message-translated {
+  .message-translated,
+  .message-deleted {
     margin-inline-end: 0.25rem;
   }
 

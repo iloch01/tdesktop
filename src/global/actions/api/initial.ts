@@ -7,6 +7,7 @@ import {
   MEDIA_CACHE_NAME_AVATARS,
   MEDIA_PROGRESSIVE_CACHE_NAME,
 } from '../../../config';
+import { getApiCredentials } from '../../../util/apiCredentials';
 import { updateAppBadge } from '../../../util/appBadge';
 import { MAIN_IDB_STORE } from '../../../util/browser/idb';
 import { toCredentialRequestOptions } from '../../../util/browser/passkeys';
@@ -95,6 +96,7 @@ addActionHandler('initApi', async (global, actions): Promise<void> => {
       .filter(Boolean);
 
     void initApi(actions.apiUpdate, {
+      ...getApiCredentials()!,
       userAgent: navigator.userAgent,
       platform: PLATFORM_ENV,
       sessionData: loadStoredSession(),

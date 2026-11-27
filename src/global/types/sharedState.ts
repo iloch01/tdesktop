@@ -45,4 +45,9 @@ export interface SharedSettings {
   shouldHideTyping?: boolean;
   shouldStayOffline?: boolean;
   shouldHideStoryViews?: boolean;
+  // AyuGram-style message keeping and client tweaks
+  shouldKeepDeletedMessages?: boolean;
+  shouldSaveEditHistory?: boolean;
+  shouldHideSponsoredMessages?: boolean;
+  isStreamerModeEnabled?: boolean;
 }

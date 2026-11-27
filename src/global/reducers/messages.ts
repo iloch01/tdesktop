@@ -1,6 +1,6 @@
 import type {
-  ApiMessage, ApiMessagePoll, ApiPollResult, ApiPollResults, ApiQuickReply, ApiSponsoredMessage, ApiWebPage,
-  ApiWebPageFull,
+  ApiMessage, ApiMessageEditRecord, ApiMessagePoll, ApiPollResult, ApiPollResults, ApiQuickReply,
+  ApiSponsoredMessage, ApiWebPage, ApiWebPageFull,
   ApiWidget,
 } from '../../api/types';
 import type {
@@ -22,6 +22,7 @@ import {
 } from '../../util/iteratees';
 import { isLocalMessageId, type MessageKey } from '../../util/keys/messageKey';
 import { unload } from '../../util/mediaLoader';
+import { getServerTime } from '../../util/serverTime';
 import {
   buildAnchoredEphemeralMessage,
   getAllMessageMediaHashes,
@@ -39,6 +40,7 @@ import {
   selectChatMessage,
   selectChatMessages,
   selectChatScheduledMessages,
+  selectCommonBoxChatId,
   selectCurrentMessageIds,
   selectCurrentMessageList,
   selectListedIds,
@@ -1158,5 +1160,33 @@ export function updatePollVote<T extends GlobalState>(
       totalVoters: newTotalVoters,
       resultByOption: newResultByOption,
     },
+  });
+}
+
+// Keeps messages the server deleted, marking them instead of removing them from the chat
+export function markMessagesDeleted<T extends GlobalState>(global: T, chatId: string | undefined, ids: number[]): T {
+  const deletedDate = getServerTime();
+
+  ids.forEach((id) => {
+    const messageChatId = chatId || selectCommonBoxChatId(global, id);
+    if (!messageChatId) return;
+
+    const message = selectChatMessage(global, messageChatId, id);
+    if (!message || message.deletedDate) return;
+
+    global = updateChatMessage(global, messageChatId, id, { deletedDate });
+  });
+
+  return global;
+}
+
+export function appendMessageEditHistory<T extends GlobalState>(
+  global: T, chatId: string, id: number, record: ApiMessageEditRecord,
+): T {
+  const message = selectChatMessage(global, chatId, id);
+  if (!message) return global;
+
+  return updateChatMessage(global, chatId, id, {
+    editHistory: [...(message.editHistory || []), record],
   });
 }

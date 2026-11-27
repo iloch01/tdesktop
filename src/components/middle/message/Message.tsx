@@ -831,6 +831,7 @@ const Message = ({
     isOwn && 'own',
     Boolean(message.viewsCount) && 'has-views',
     message.isEdited && 'was-edited',
+    Boolean(message.deletedDate) && 'was-deleted',
     hasMessageReply && 'has-reply',
     isContextMenuOpen && 'has-menu-open',
     isFocused && !noFocusHighlight && 'focused',

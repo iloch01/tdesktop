@@ -799,6 +799,11 @@ export type SizeTarget =
 
 export type BoughtPaidMedia = Pick<MediaContent, 'photo' | 'video'>;
 
+export interface ApiMessageEditRecord {
+  date: number;
+  text: ApiFormattedText;
+}
+
 export interface ApiMessage {
   id: number;
   ephemeralBotId?: string;
@@ -819,6 +824,10 @@ export interface ApiMessage {
   sendingState?: 'messageSendingStatePending' | 'messageSendingStateFailed';
   forwardInfo?: ApiMessageForwardInfo;
   isDeleting?: boolean;
+  // Local only: the server reported the deletion, and the message is kept by the "keep deleted messages" setting
+  deletedDate?: number;
+  // Local only: earlier texts captured from edit updates, oldest first
+  editHistory?: ApiMessageEditRecord[];
   previousLocalId?: number;
   viewsCount?: number;
   forwardsCount?: number;

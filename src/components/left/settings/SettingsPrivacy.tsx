@@ -11,6 +11,7 @@ import {
   selectIsCurrentUserPremium,
 } from '../../../global/selectors';
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
+import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { formatCountdown } from '../../../util/dates/duration';
 import { getClosestEntry } from '../../../util/getClosestEntry';
 
@@ -47,6 +48,10 @@ type StateProps = {
   shouldHideTyping?: boolean;
   shouldStayOffline?: boolean;
   shouldHideStoryViews?: boolean;
+  shouldKeepDeletedMessages?: boolean;
+  shouldSaveEditHistory?: boolean;
+  shouldHideSponsoredMessages?: boolean;
+  isStreamerModeEnabled?: boolean;
   isCurrentUserFrozen?: boolean;
   needAgeVideoVerification?: boolean;
   privacy: GlobalState['settings']['privacy'];
@@ -78,6 +83,10 @@ const SettingsPrivacy = ({
   shouldHideTyping,
   shouldStayOffline,
   shouldHideStoryViews,
+  shouldKeepDeletedMessages,
+  shouldSaveEditHistory,
+  shouldHideSponsoredMessages,
+  isStreamerModeEnabled,
   canSetPasscode,
   needAgeVideoVerification,
   privacy,
@@ -158,6 +167,22 @@ const SettingsPrivacy = ({
 
   const handleHideStoryViewsChange = useLastCallback((isChecked: boolean) => {
     setSharedSettingOption({ shouldHideStoryViews: isChecked });
+  });
+
+  const handleKeepDeletedMessagesChange = useLastCallback((isChecked: boolean) => {
+    setSharedSettingOption({ shouldKeepDeletedMessages: isChecked });
+  });
+
+  const handleSaveEditHistoryChange = useLastCallback((isChecked: boolean) => {
+    setSharedSettingOption({ shouldSaveEditHistory: isChecked });
+  });
+
+  const handleHideSponsoredMessagesChange = useLastCallback((isChecked: boolean) => {
+    setSharedSettingOption({ shouldHideSponsoredMessages: isChecked });
+  });
+
+  const handleStreamerModeChange = useLastCallback((isChecked: boolean) => {
+    setSharedSettingOption({ isStreamerModeEnabled: isChecked });
   });
 
   const handleUpdateContentSettings = useLastCallback((isChecked: boolean) => {
@@ -548,6 +573,37 @@ const SettingsPrivacy = ({
       </Island>
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
+        {lang('ExtrasTitle')}
+      </IslandTitle>
+      <Island>
+        <Checkbox
+          label={lang('ExtrasKeepDeleted')}
+          subLabel={lang('ExtrasKeepDeletedInfo')}
+          checked={Boolean(shouldKeepDeletedMessages)}
+          onCheck={handleKeepDeletedMessagesChange}
+        />
+        <Checkbox
+          label={lang('ExtrasEditHistory')}
+          subLabel={lang('ExtrasEditHistoryInfo')}
+          checked={Boolean(shouldSaveEditHistory)}
+          onCheck={handleSaveEditHistoryChange}
+        />
+        <Checkbox
+          label={lang('ExtrasHideSponsored')}
+          checked={Boolean(shouldHideSponsoredMessages)}
+          onCheck={handleHideSponsoredMessagesChange}
+        />
+        {IS_TAURI && (
+          <Checkbox
+            label={lang('ExtrasStreamerMode')}
+            subLabel={lang('ExtrasStreamerModeInfo')}
+            checked={Boolean(isStreamerModeEnabled)}
+            onCheck={handleStreamerModeChange}
+          />
+        )}
+      </Island>
+
+      <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
         {lang('SettingsWindowSystem')}
       </IslandTitle>
       <Island>
@@ -597,6 +653,7 @@ export default memo(withGlobal<OwnProps>(
 
     const {
       canDisplayChatInTitle, shouldHideReadReceipts, shouldHideTyping, shouldStayOffline, shouldHideStoryViews,
+      shouldKeepDeletedMessages, shouldSaveEditHistory, shouldHideSponsoredMessages, isStreamerModeEnabled,
     } = selectSharedSettings(global);
     const shouldChargeForMessages = Boolean(nonContactPeersPaidStars);
     const isCurrentUserFrozen = selectIsCurrentUserFrozen(global);
@@ -621,6 +678,10 @@ export default memo(withGlobal<OwnProps>(
       shouldHideTyping,
       shouldStayOffline,
       shouldHideStoryViews,
+      shouldKeepDeletedMessages,
+      shouldSaveEditHistory,
+      shouldHideSponsoredMessages,
+      isStreamerModeEnabled,
       canSetPasscode: selectCanSetPasscode(global),
       isCurrentUserFrozen,
       accountDaysTtl,

@@ -38,6 +38,7 @@ import { mapValues, omit, unique } from '../iteratees';
 import { replaceInStringsWithTeact } from '../replaceWithTeact';
 import { fastRaf } from '../schedulers';
 import { resetDateFormatCache } from './dateFormat';
+import { getForkString } from './forkStrings';
 
 import Deferred from '../Deferred';
 import LimitedMap from '../primitives/LimitedMap';
@@ -494,6 +495,7 @@ function getString(langKey: LangKey, count: number) {
     loadFallbackPack();
   }
 
+  langPackStringValue ??= getForkString(langKey, langPack?.langCode);
   langPackStringValue ??= fallbackLangPack?.strings[langKey];
   langPackStringValue ??= initialStrings[langKey];
 

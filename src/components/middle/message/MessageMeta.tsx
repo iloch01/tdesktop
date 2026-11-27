@@ -25,6 +25,8 @@ import MessageOutgoingStatus from '../../common/MessageOutgoingStatus';
 
 import './MessageMeta.scss';
 
+const MAX_HISTORY_TEXT_LENGTH = 200;
+
 type OwnProps = {
   message: ApiMessage;
   withReactionOffset?: boolean;
@@ -110,6 +112,19 @@ const MessageMeta = ({
     if (forwardedDateTime) {
       text += '\n';
       text += lang('MessageTooltipForwardedDate', { date: forwardedDateTime });
+    }
+    if (message.deletedDate) {
+      text += '\n';
+      text += lang('MessageTooltipDeletedDate', {
+        date: formatDateTime(lang, secondsToDate(message.deletedDate), { date: 'short', time: 'long' }),
+      });
+    }
+    if (message.editHistory?.length) {
+      text += `\n\n${lang('MessageTooltipEditHistory')}`;
+      message.editHistory.forEach(({ date: versionDate, text: versionText }) => {
+        const versionDateTime = formatDateTime(lang, secondsToDate(versionDate), { date: 'short', time: 'short' });
+        text += `\n${versionDateTime}: ${truncateHistoryText(versionText.text)}`;
+      });
     }
 
     return text;
@@ -210,6 +225,9 @@ const MessageMeta = ({
           }
         </span>
       )}
+      {Boolean(message.deletedDate) && (
+        <Icon name="delete" className="message-deleted" />
+      )}
       <span className="message-time" title={dateTitle} onMouseEnter={markActivated}>
         {Boolean(message.anchorMsgId) && `${lang('EphemeralUpdated')} `}
         {message.forwardInfo?.isImported && (
@@ -231,6 +249,10 @@ const MessageMeta = ({
     </span>
   );
 };
+
+function truncateHistoryText(text: string) {
+  return text.length > MAX_HISTORY_TEXT_LENGTH ? `${text.slice(0, MAX_HISTORY_TEXT_LENGTH)}…` : text;
+}
 
 function formatEditedDate(
   lang: LangFn, messageDate: number, editDate: number, withFullDate?: boolean, isApproximate?: boolean,

@@ -3441,7 +3441,18 @@ export interface LangPair {
   'ReportSponsoredReportedLink': undefined;
   'SettingsTitleChatName': undefined;
   'SettingsWindowSystem': undefined;
+  'ApiSetupTitle': undefined;
+  'ApiSetupInvalid': undefined;
   'GhostModeTitle': undefined;
+  'ExtrasTitle': undefined;
+  'ExtrasKeepDeleted': undefined;
+  'ExtrasKeepDeletedInfo': undefined;
+  'ExtrasEditHistory': undefined;
+  'ExtrasEditHistoryInfo': undefined;
+  'ExtrasHideSponsored': undefined;
+  'ExtrasStreamerMode': undefined;
+  'ExtrasStreamerModeInfo': undefined;
+  'MessageTooltipEditHistory': undefined;
   'GhostModeHideRead': undefined;
   'GhostModeHideReadInfo': undefined;
   'GhostModeHideTyping': undefined;
@@ -5898,6 +5909,12 @@ export interface LangPairWithVariables<V = LangVariable> {
   'ReportSponsoredReportedLearn': {
     'link': V;
   };
+  'ApiSetupDescription': {
+    'link': V;
+  };
+  'MessageTooltipDeletedDate': {
+    'date': V;
+  };
   'SubscribeTagAbout': {
     'link': V;
   };
@@ -7190,7 +7207,8 @@ export interface LangKeyGroups {
       | 'StarsSubscriptionExpiredInfo'
       | 'StarsSubscriptionExpires'
       | 'StarsSubscriptionRefulfillInfo'
-      | 'StarsSubscriptionRenews';
+      | 'StarsSubscriptionRenews'
+      | 'MessageTooltipDeletedDate';
     variables: 'date';
   };
   'amount': {
@@ -7341,6 +7359,7 @@ export interface LangKeyGroups {
       | 'CreditsSummaryOptionsAbout'
       | 'MiniAppsDisclaimerButton'
       | 'ReportSponsoredReportedLearn'
+      | 'ApiSetupDescription'
       | 'SubscribeTagAbout'
       | 'UsernamePurchaseAvailable';
     variables: 'link';

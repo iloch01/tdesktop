@@ -228,6 +228,11 @@
     }
   }
 
+  // Kept after the server deleted it, see `shouldKeepDeletedMessages`
+  &.was-deleted .message-content-wrapper {
+    opacity: 0.6;
+  }
+
   &.own {
     @each $role in background, text, secondary, links, links-decoration, links-decoration-hover, meta,
       accent, accent-foreground, control, control-foreground, file-title, file-description,

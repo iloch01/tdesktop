@@ -374,6 +374,7 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   ...buildEntries(SettingsScreens.Privacy, [
     'PrivacyTitle', 'SettingsWindowSystem', 'SettingsTitleChatName', 'DeleteMyAccount', 'DeleteAccountIfAwayFor',
     'GhostModeTitle', 'GhostModeHideRead', 'GhostModeHideTyping', 'GhostModeStayOffline', 'GhostModeHideStories',
+    'ExtrasTitle', 'ExtrasKeepDeleted', 'ExtrasEditHistory', 'ExtrasHideSponsored',
   ]),
   ...buildEntries(SettingsScreens.Privacy, ['SettingsSensitiveTitle', 'SettingsSensitiveDisableFiltering'], {
     requires: 'canChangeSensitive',

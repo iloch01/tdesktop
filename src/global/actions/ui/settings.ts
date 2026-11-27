@@ -4,6 +4,7 @@ import type { ActionReturnType, GlobalState } from '../../types';
 import { LeftColumnContent, SettingsScreens } from '../../../types';
 
 import { requestMutation } from '../../../lib/fasterdom/fasterdom';
+import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_IOS } from '../../../util/browser/windowEnvironment';
 import { disableDebugConsole, initDebugConsole } from '../../../util/debugConsole';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
@@ -38,6 +39,14 @@ addCallback((global: GlobalState) => {
 
   const oldGlobal = prevGlobal;
   prevGlobal = global;
+
+  const { isStreamerModeEnabled } = selectSharedSettings(global);
+  if (IS_TAURI && (!oldGlobal || isStreamerModeEnabled !== selectSharedSettings(oldGlobal).isStreamerModeEnabled)) {
+    // Content protection hides the window from screen capture and screen sharing
+    void window.tauri?.getCurrentWindow().then((tauriWindow) => (
+      tauriWindow.setContentProtected(Boolean(isStreamerModeEnabled))
+    ));
+  }
 
   if (!oldGlobal) return;
 

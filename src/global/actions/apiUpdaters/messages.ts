@@ -53,6 +53,7 @@ import {
   addChatListIds,
   addMessages,
   addViewportId,
+  appendMessageEditHistory,
   clearMessageSummary,
   clearMessageTranslation,
   deleteChatMessages,
@@ -63,6 +64,7 @@ import {
   deleteQuickReply,
   deleteQuickReplyMessages,
   deleteTopic,
+  markMessagesDeleted,
   moveMessageWidgetStorage,
   removeChatFromChatLists,
   replaceWebPage,
@@ -123,6 +125,7 @@ import {
 import {
   selectIsPlaylistFullyLoaded, selectPlaybackSource, selectPlaylistKeys,
 } from '../../selectors/audioPlayer';
+import { selectSharedSettings } from '../../selectors/sharedState';
 import {
   selectSavedDialogIdFromMessage,
   selectThread,
@@ -671,6 +674,14 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
         global = clearMessageSummary(global, chatId, id);
       }
 
+      if (hasContentChanged && currentMessage.content.text && message.editDate
+        && message.editDate !== currentMessage.editDate && selectSharedSettings(global).shouldSaveEditHistory) {
+        global = appendMessageEditHistory(global, chatId, id, {
+          date: currentMessage.editDate || currentMessage.date,
+          text: currentMessage.content.text,
+        });
+      }
+
       global = updateWithLocalMedia(global, chatId, id, false, message);
 
       setGlobal(global);
@@ -997,7 +1008,13 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
     }
 
     case 'deleteMessages': {
-      const { ids, chatId } = update;
+      const { ids, chatId, isRemote } = update;
+
+      if (isRemote && selectSharedSettings(global).shouldKeepDeletedMessages) {
+        global = markMessagesDeleted(global, chatId, ids);
+        setGlobal(global);
+        break;
+      }
 
       deleteMessages(global, chatId, ids, actions);
       break;

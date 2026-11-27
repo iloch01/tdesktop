@@ -21,7 +21,7 @@ import type {
 
 import {
   APP_CODE_NAME,
-  DEBUG, DEBUG_GRAMJS, IS_TEST, LANG_PACK, TELEGRAM_API_HASH, TELEGRAM_API_ID, UPLOAD_WORKERS,
+  DEBUG, DEBUG_GRAMJS, IS_TEST, LANG_PACK, UPLOAD_WORKERS,
 } from '../../../config';
 import { pause } from '../../../util/schedulers';
 import { buildWebPage } from '../apiBuilders/messageContent';
@@ -95,6 +95,8 @@ const ABORT_CONTROLLERS = new Map<string, AbortController>();
 
 let client: TelegramClient;
 let currentUserId: string | undefined;
+let apiId: number;
+let apiHash: string;
 
 export function setLanguageCode({ langCode }: { langCode: string }) {
   return client.setLanguageCode(langCode);
@@ -106,6 +108,7 @@ export async function init(initialArgs: ApiInitialArgs, onConnected?: NoneToVoid
     console.log('>>> START INIT API');
   }
 
+  ({ apiId, apiHash } = initialArgs);
   const {
     userAgent, platform, sessionData, isWebmSupported, maxBufferSize, webAuthToken, dcId,
     shouldForceHttpTransport, shouldAllowHttpTransport,
@@ -119,7 +122,7 @@ export async function init(initialArgs: ApiInitialArgs, onConnected?: NoneToVoid
 
   (self as any).maxBufferSize = maxBufferSize;
 
-  client = new TelegramClient(session, TELEGRAM_API_ID, TELEGRAM_API_HASH, {
+  client = new TelegramClient(session, apiId, apiHash, {
     deviceModel: navigator.userAgent || userAgent || DEFAULT_USER_AGENT,
     systemVersion: platform || DEFAULT_PLATFORM,
     appVersion: `${APP_VERSION} ${APP_CODE_NAME}`,
@@ -230,7 +233,7 @@ export async function invokeWithAccount<T extends GramJs.AnyRequest>(
   connection?: ApiAccountConnection,
 ): Promise<T['__response'] | false | undefined> {
   const accountClient = connection ? new TelegramClient(
-    new sessions.CallbackSession(connection.sessionData, () => undefined), TELEGRAM_API_ID, TELEGRAM_API_HASH,
+    new sessions.CallbackSession(connection.sessionData, () => undefined), apiId, apiHash,
     {
       deviceModel: navigator.userAgent || DEFAULT_USER_AGENT,
       systemVersion: connection.platform || DEFAULT_PLATFORM,
