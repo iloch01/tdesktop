@@ -1,0 +1,177 @@
+// Liquid Glass layer: iOS-style translucent materials, system typography and spring motion on every platform.
+// It overrides upstream component styles from one place, so the fork stays easy to rebase onto upstream.
+// Selectors start with `body:not(.no-menu-blur)` to outrank component styles and to fall back to the
+// stock opaque look when blur is turned off in the performance settings.
+
+/* stylelint-disable plugin/no-low-performance-animation-properties */
+/* stylelint-disable @stylistic/value-list-comma-newline-after */
+/* stylelint-disable @stylistic/declaration-colon-newline-after */
+/* stylelint-disable @stylistic/function-comma-newline-after */
+
+// Damped springs sampled for `linear()`: `smooth` has no overshoot (page pushes), `bouncy` overshoots by 2% (popups)
+$spring-smooth: linear(
+  0, 0.02, 0.068, 0.134, 0.209, 0.287, 0.364, 0.437, 0.506, 0.569, 0.626, 0.677, 0.722, 0.762, 0.797, 0.827,
+  0.853, 0.875, 0.894, 0.911, 0.925, 0.937, 0.947, 0.956, 0.963, 0.969, 0.974, 0.978, 0.982, 0.985, 0.987,
+  0.99, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 1
+);
+$spring-bouncy: linear(
+  0, 0.018, 0.064, 0.13, 0.208, 0.292, 0.377, 0.461, 0.541, 0.615, 0.682, 0.742, 0.795, 0.841, 0.88, 0.912,
+  0.939, 0.961, 0.978, 0.992, 1.002, 1.009, 1.014, 1.017, 1.019, 1.02, 1.02, 1.019, 1.018, 1.016, 1.015, 1.013,
+  1.011, 1.01, 1.008, 1.007, 1.005, 1.004, 1.003, 1.003, 1
+);
+
+html {
+  --glass-blur: 1.5rem;
+  --glass-saturate: 180%;
+  --glass-background: rgba(255, 255, 255, 0.6);
+  --glass-background-strong: rgba(255, 255, 255, 0.78);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-stroke: rgba(0, 0, 0, 0.06);
+  --glass-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.1), 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.06);
+  --glass-fill: rgba(118, 118, 128, 0.12);
+  --glass-pressed: rgba(0, 0, 0, 0.06);
+  --spring-smooth: #{$spring-smooth};
+  --spring-bouncy: #{$spring-bouncy};
+}
+
+html.theme-dark {
+  --glass-background: rgba(30, 30, 32, 0.55);
+  --glass-background-strong: rgba(30, 30, 32, 0.76);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-stroke: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.35), 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.25);
+  --glass-fill: rgba(118, 118, 128, 0.24);
+  --glass-pressed: rgba(255, 255, 255, 0.08);
+}
+
+@mixin glass($background: var(--glass-background)) {
+  background: $background;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    inset 0 0.0625rem 0 0 var(--glass-highlight),
+    inset 0 0 0 0.0625rem var(--glass-stroke),
+    var(--glass-shadow);
+}
+
+// Typography and motion
+
+html body {
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
+  "Roboto", "Apple Color Emoji", "Helvetica Neue", sans-serif;
+  --font-weight-semibold: 600;
+  --border-radius-messages: 1.125rem;
+  --border-radius-messages-small: 0.5rem;
+  --layer-transition: 550ms var(--spring-smooth);
+  --layer-transition-behind: 550ms var(--spring-smooth);
+  --slide-transition: 450ms var(--spring-smooth);
+  --top-stack-transition: 500ms var(--spring-smooth);
+}
+
+// iOS highlights pressed rows instead of drawing Material ripples
+.ripple-container {
+  display: none !important;
+}
+
+body:not(.no-menu-blur) {
+  // Chat list: a glass island over the wallpaper
+
+  #LeftColumn {
+    @include glass;
+  }
+
+  #LeftColumn-main,
+  #LeftMainHeader,
+  #LeftColumn-main .chat-list {
+    background: transparent;
+  }
+
+  #LeftColumn-main .SearchInput,
+  #LeftColumn-main .SearchInput.has-focus {
+    border-color: transparent;
+    background: var(--glass-fill);
+  }
+
+  .chat-list .ListItem:not(.selected) .ListItem-button {
+    background-color: transparent;
+  }
+
+  .chat-list .ListItem-button {
+    transition: background-color 150ms ease, transform 300ms var(--spring-bouncy);
+  }
+
+  .chat-list .ListItem:not(.selected) .ListItem-button:hover {
+    background: var(--glass-pressed);
+  }
+
+  .chat-list .ListItem:not(.selected) .ListItem-button:active {
+    transform: scale(0.98);
+    background: var(--glass-pressed);
+  }
+
+  // Chat header and composer float as glass pills
+
+  .MiddleHeader {
+    @include glass;
+  }
+
+  .MiddleHeader .header-tools {
+    background: transparent;
+  }
+
+  .Composer.is-chat-composer {
+    @include glass;
+  }
+
+  .Composer .composer-wrapper {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .MessageSelectToolbar-inner {
+    @include glass;
+  }
+
+  // Date and service pills blur the wallpaper like iOS
+
+  .MessageList .sticky-date > span,
+  .MessageList .local-action-message > span,
+  .MessageList .ActionMessage > span {
+    backdrop-filter: blur(0.75rem) saturate(150%);
+  }
+
+  // Menus and modals
+
+  .Menu .bubble {
+    @include glass(var(--glass-background-strong));
+
+    transition:
+      opacity 200ms ease,
+      transform 450ms var(--spring-bouncy) !important;
+  }
+
+  .Menu .bubble.closing {
+    transition:
+      opacity 180ms ease-in,
+      transform 180ms ease-in !important;
+  }
+
+  .Modal .modal-dialog {
+    @include glass(var(--glass-background-strong));
+
+    transition:
+      transform 500ms var(--spring-bouncy),
+      opacity 200ms ease;
+  }
+
+  .Modal .modal-backdrop {
+    backdrop-filter: blur(0.25rem);
+  }
+
+  .Button.round:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  .Button.round {
+    transition: background-color 150ms ease, color 150ms ease, transform 350ms var(--spring-bouncy);
+  }
+}

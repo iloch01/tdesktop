@@ -148,6 +148,24 @@ The primary alpha variants have stylesheet fallback references to [--color-prima
 
 Inside `.peer-color-{id}`, [--accent-color](#accent-color) aliases [--color-peer-{id}](#color-peer-{id}) with [--color-text](#color-text) as fallback. Accent backgrounds alias the indexed peer background variables, falling back to [--hover-color](#hover-color) and [--active-color](#active-color). The `.peer-color-count-*` wrappers use those hover/active aliases directly.
 
+### Liquid Glass materials
+
+Defined in [the Liquid Glass layer](src/styles/_liquid-glass.scss) on `html` and redefined on `html.theme-dark`. They are not part of the runtime palette, so server themes do not change them. The layer applies them only while `body` lacks `no-menu-blur`.
+
+| Variable | Purpose | Light | Dark | Default reference / inheritance |
+| --- | --- | --- | --- | --- |
+| <a id="glass-blur"></a>`--glass-blur` | Backdrop blur radius of glass surfaces | `1.5rem` | `1.5rem` | No; literal |
+| <a id="glass-saturate"></a>`--glass-saturate` | Backdrop saturation of glass surfaces | `180%` | `180%` | No; literal |
+| <a id="glass-background"></a>`--glass-background` | Fill of glass islands: chat list, chat header, composer | `rgba(255, 255, 255, 0.6)` | `rgba(30, 30, 32, 0.55)` | No; literal |
+| <a id="glass-background-strong"></a>`--glass-background-strong` | Denser glass fill for menus and modals | `rgba(255, 255, 255, 0.78)` | `rgba(30, 30, 32, 0.76)` | No; literal |
+| <a id="glass-highlight"></a>`--glass-highlight` | Top inner highlight line of glass surfaces | `rgba(255, 255, 255, 0.85)` | `rgba(255, 255, 255, 0.14)` | No; literal |
+| <a id="glass-stroke"></a>`--glass-stroke` | Inner hairline border of glass surfaces | `rgba(0, 0, 0, 0.06)` | `rgba(255, 255, 255, 0.06)` | No; literal |
+| <a id="glass-shadow"></a>`--glass-shadow` | Drop shadow of glass surfaces | `0 0.5rem 2rem rgba(0, 0, 0, 0.1), 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.06)` | `0 0.5rem 2rem rgba(0, 0, 0, 0.35), 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.25)` | No; literal |
+| <a id="glass-fill"></a>`--glass-fill` | Neutral fill of controls on glass, such as the chat search field | `rgba(118, 118, 128, 0.12)` | `rgba(118, 118, 128, 0.24)` | No; literal |
+| <a id="glass-pressed"></a>`--glass-pressed` | Hover and pressed tint of rows on glass | `rgba(0, 0, 0, 0.06)` | `rgba(255, 255, 255, 0.08)` | No; literal |
+
+The layer also overrides `--font-family`, `--font-weight-semibold` (`600`), `--border-radius-messages` (`1.125rem`) and `--border-radius-messages-small` (`0.5rem`) on `body` for every platform.
+
 ## Message-specific variables
 
 The [runtime palette](src/util/theme.ts) defines separate incoming and outgoing roles. [Message styles](src/components/middle/message/Message.scss) select the incoming family by default; `.Message.own` selects the outgoing family. Message lists resolve their own chat palette, so retained lists do not borrow another chat's colors. Selecting a global color theme temporarily replaces the open chat's palette and wallpaper in that tab, until navigation leaves the chat. CSS fallbacks exist before initialization; the following default tables describe the initialized current implementation, not a contrast guarantee. An inline result's widget preview ([WidgetResult styles](src/components/middle/composer/inlineResults/WidgetResult.module.scss)) sits outside any message and re-aliases the incoming family itself, so it takes an incoming bubble's colors.
